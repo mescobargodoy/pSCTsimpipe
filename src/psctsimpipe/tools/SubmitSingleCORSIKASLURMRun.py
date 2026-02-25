@@ -14,7 +14,9 @@ def main():
             --random_num_seed <int> \\
             [OPTIONS]
             """,
-        description="""Submit CORSIKA run through SLURM""",
+        description="""Submit CORSIKA run through SLURM.
+                    Currently only diffuse CORSIKA pSCT+VERITAS card
+                    enabled.""",
         epilog="""Example: \n 
         submit-single-corsika-SLURM-run 
         --run_number 103000
@@ -25,8 +27,8 @@ def main():
         )
     # CORSIKA
     parser.add_argument(
-        "--run_number",
-        help="path to file where sim_telarray file lives."
+        "--run-number",
+        help="run number to append to output file."
     )
     parser.add_argument(
         "--output-dir",
@@ -111,13 +113,13 @@ def main():
     corsika_card = create_psct_diffuse_corsika_card(
         args.run_number,
         args.output_dir,
+        args.particle_type,
         args.random_num_seed
     )
 
     move_to_corsika_dir = cd_to_corsika_dir()
     execute_corsika = exe_corsika(
         corsika_card,
-        args.particle_type
         )
 
     job_name = f"DAT{args.run_number}"
