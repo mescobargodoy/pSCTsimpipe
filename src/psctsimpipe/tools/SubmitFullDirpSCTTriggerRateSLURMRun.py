@@ -168,12 +168,12 @@ def main():
         )
     parser.add_argument(
         "--qos",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case."
     )
     parser.add_argument(
         "--account",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case"
     )
     parser.add_argument(

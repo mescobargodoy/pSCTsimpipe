@@ -14,7 +14,7 @@ def main():
         description="""Checks for sim_telarray logs to see
         if Sim_telarray finished successfully.""",
         epilog="""Example: \n 
-        check-logs-run-status 
+        check-sim_telarray-logs-status 
         --input-dir /your/sim_telarray/output_dir 
         """
         )

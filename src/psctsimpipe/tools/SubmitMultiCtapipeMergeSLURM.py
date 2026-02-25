@@ -1,9 +1,10 @@
 import argparse
+import sys
 import os
 
 from psctsimpipe.CtapipeMergeCommand import create_multi_ctapipe_merge_command
 from psctsimpipe.SLURMScriptGen import create_slurm_script, submit_job
-from psctsimpipe.Helpers import find_files, extract_run_number_from_simtel
+from psctsimpipe.Helpers import find_files, extract_run_number_from_simtel, map_run_numbers_to_file
 
 def main():
     parser = argparse.ArgumentParser(
@@ -51,9 +52,16 @@ def main():
         "--run-number-domain",
         type=int,
         nargs=2,
-        help="""Submit jobs corresponding to files between these
+        help="""Merge files between these
                 two run numbers (inclusive)""",
-        default=[100000,100100]
+        default=None
+    )
+    parser.add_argument(
+        "--run-number-list",
+        type=str,
+        help="""Merge files that correspond to the 
+                run numbers in this list.""",
+        default=None
     )
     parser.add_argument(
         "--search-pattern",
@@ -133,36 +141,55 @@ def main():
     )
     args = parser.parse_args()
 
+    if args.run_number_domain == None and args.run_number_list == None:
+        sys.exit("""Specify either run number domain through --run-number-domain 
+                    or provide a run list through --run-number-list""")
+
     all_files_in_dir = find_files(args.input_dir,
                                   search_pattern=args.search_pattern)
 
     print(f"Found {len(all_files_in_dir)} files in {args.input_dir} matching pattern '{args.search_pattern}'.")
-    print(f"Will attempt {args.run_number_domain[1]-args.run_number_domain[0]+1} files.")
     print("Check the ctapipe log file to check the actual number of files that were merged after the job is done.")
+
+    base_filename = os.path.basename(os.path.normpath(args.input_dir))
 
     files_to_merge = []
 
-    for file in all_files_in_dir:
+    if args.run_number_domain != None and args.run_number_list == None:
+        print(f"Will attempt {args.run_number_domain[1]-args.run_number_domain[0]+1} files.")
+        job_name = f"{base_filename}.ctapipe-merge-runs-{args.run_number_domain[0]}-{args.run_number_domain[1]}"
         
-        base_filename = os.path.basename(file)
-        run_num = extract_run_number_from_simtel(base_filename)
+        for file in all_files_in_dir:
 
-        low_run_num_edge=int(args.run_number_domain[0])
-        high_run_num_edge=int(args.run_number_domain[1])
-        
-        if low_run_num_edge <= int(run_num) <= high_run_num_edge:
+            base_filename = os.path.basename(file)
+            run_num = extract_run_number_from_simtel(base_filename)
 
-            files_to_merge.append(file)
+            low_run_num_edge=int(args.run_number_domain[0])
+            high_run_num_edge=int(args.run_number_domain[1])
+            
+            if low_run_num_edge <= int(run_num) <= high_run_num_edge:
+
+                files_to_merge.append(file)
     
+    if args.run_number_list != None and args.run_number_domain == None:
+        print("Merging files given by run number list.")
+        job_name = f"{base_filename}.ctapipe-merge-runs"
+        run_numbers_map = map_run_numbers_to_file(
+            args.input_dir, 
+            args.search_pattern
+        )
+        with open(args.run_number_list) as f_run_numbers:
+            run_numbers =  [int(line.strip()) for line in f_run_numbers if line.strip()]
+            for run_num in run_numbers:
+                file_to_be_merged = os.path.join(args.input_dir,run_numbers_map[run_num][0])
+                files_to_merge.append(file_to_be_merged)
+
     command = create_multi_ctapipe_merge_command(
         args.input_dir,
         files_to_merge,
         args.output_dir,
         args.ctapipe_cfg
-    )
-        
-    base_filename = os.path.basename(os.path.normpath(args.input_dir))
-    job_name = f"{base_filename}.ctapipe-merge-runs-{args.run_number_domain[0]}-{args.run_number_domain[1]}"
+    )        
 
     script_path = create_slurm_script(
         job_name, 

@@ -17,12 +17,14 @@ def main():
     check-sim_telarray-logs-status 
     resubmit-psct-simtelarray-failed-SLURM-runs
     add-histograms
+    ctapipe-process-psct-central-camera
     submit-single-ctapipe-process-SLURM-run
     submit-all-ctapipe-process-SLURM-run
     submit-multi-ctapipe-process-SLURM-run                                  
     submit-all-ctapipe-merge-SLURM-run
     submit-multi-ctapipe-merge-SLURM-run
     submit-single-corsika-SLURM-run
+    submit-single-corsika-custom-card-SLURM-run
     submit-multi-corsika-SLURM-run
     compress-corsika-binaries
     check-corsika-logs-status"""
