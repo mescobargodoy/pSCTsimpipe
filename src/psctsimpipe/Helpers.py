@@ -1,6 +1,7 @@
 import re
 import os
 import glob
+from collections import defaultdict
 
 def extract_number(filename):
     """
@@ -113,3 +114,33 @@ def replace_substring(
         new string piece
     """
     return input_string.replace(pattern_to_replace,replacement)
+
+def map_run_numbers_to_file(dir,search_pattern="*h5"):
+    """
+    For a given sim_telarray-naming-based file
+    {particle_type}_{ze}_{az}_run#_{telescope_name}-{height}-{night_type}-{NSB}.simtel.gz
+    {particle_type}_{ze}_{az}_run#_{telescope_name}-{height}-{night_type}-{NSB}.dl1.h5
+    it will create a map to extract a file based on a given run number.
+
+    Parameters
+    ----------
+    dir : string
+        path to search files in
+    """
+    
+    files = find_files(dir, search_pattern)
+    
+    if len(files)==0:
+        print(f"No files found in {dir} matching {search_pattern}. Exiting now.")
+        return None
+    
+    for i,file in enumerate(files):
+        files[i] = os.path.basename(file)
+    
+    run_map = defaultdict(list)
+    for file in files:
+        match = re.search(r"run(\d{6})", file)
+        if match:
+            run_map[int(match.group(1))].append(file)
+    
+    return run_map
