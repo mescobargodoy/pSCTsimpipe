@@ -8,19 +8,21 @@ from psctsimpipe.Helpers import extract_number, find_files
 
 def main():
     parser = argparse.ArgumentParser(
-        usage = """submit-all-psct-simtelarray-SLURM-run \\
+        usage = """submit-multi-psct-simtelarray-SLURM-run \\
             --input-dir <input_dir> \\
-            --output-dir <output_dir>
-            -c <sim_telarray_cfg> \\
+            --output-dir <output_dir> \\
+            --search-pattern <pattern> \\
+            --run-number-domain a b \\
+            --sim_telarray_cfg <cfg> \\
             [OPTIONS]
             """,
-        description="""Submit sim_telarray runs through SLURM 
-                    for all CORSIKA files in directory.""",
+        description="Submit multiple sim_telarray runs through SLRUM.",
         epilog="""Example: \n 
-        submit-all-psct-simtelarray-SLURM-run 
+        submit-multi-psct-simtelarray-SLURM-run
         --input-dir ~CORSIKA/Gamma_Z20 
         --output-dir miguel/data  
         --search-pattern *telescope.tar.gz
+        --run-number-domain 100000 100100
         --sim_telarray_cfg pSCT.cfg 
         """
         )
@@ -38,9 +40,17 @@ def main():
                 """
     )
     parser.add_argument(
+        "--run-number-domain",
+        type=int,
+        nargs=2,
+        help="""Submit jobs corresponding to CORSIKA files between these
+                two run numbers (inclusive)""",
+        default=[100000,100100]
+    )
+    parser.add_argument(
         "--search-pattern",
         default="*telescope.tar.gz",
-        help="Search pattern for CORSIKA files."
+        help="path to directory where all CORSIKA files live."
     )
     parser.add_argument(
         "-c",
@@ -125,12 +135,12 @@ def main():
         )
     parser.add_argument(
         "--qos",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case."
     )
     parser.add_argument(
         "--account",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case"
     )
     parser.add_argument(
@@ -151,44 +161,49 @@ def main():
 
     for corsika_f in corsika_files:
         
-        command = single_sim_telarray_pSCT_run(
-            corsika_f,
-            args.output_dir,
-            args.sim_telarray_cfg,
-            args.particle_type,
-            args.ze,
-            args.az,
-            args.NSB,
-            args.height,
-            args.telescope_name,
-            args.night_type
-            )
-    
         red_CORISKA_input = os.path.basename(corsika_f)
         run_num = extract_number(red_CORISKA_input)
         job_name = f"{args.particle_type}{run_num}"
+        
+        low_run_num_edge=int(args.run_number_domain[0])
+        high_run_num_edge=int(args.run_number_domain[1])
+        
+        if low_run_num_edge <= int(run_num) <= high_run_num_edge:
 
-        script_path = create_slurm_script(
-            job_name, 
-            command, 
-            'sim_telarray',
-            None,
-            args.email, 
-            args.output_dir, 
-            args.mem, 
-            args.nodes, 
-            args.n_tasks,
-            args.cpus_per_task,
-            args.t_exp,
-            args.partition,
-            args.qos,
-            args.account,
-            args.mail_type,
-            args.suprres_stdout_error
-            )
-    
-        submit_job(script_path)
-        print(f"Job submitted! SLURM script: {script_path}")
+            command = single_sim_telarray_pSCT_run(
+                corsika_f,
+                args.output_dir,
+                args.sim_telarray_cfg,
+                args.particle_type,
+                args.ze,
+                args.az,
+                args.NSB,
+                args.height,
+                args.telescope_name,
+                args.night_type
+                )
+        
+            script_path = create_slurm_script(
+                job_name, 
+                command, 
+                'sim_telarray',
+                None,
+                args.email, 
+                args.output_dir, 
+                args.mem, 
+                args.nodes, 
+                args.n_tasks,
+                args.cpus_per_task,
+                args.t_exp,
+                args.partition,
+                args.qos,
+                args.account,
+                args.mail_type,
+                args.suprres_stdout_error
+                )
+        
+            submit_job(script_path)
+            print(f"Job submitted! SLURM script: {script_path}")
     print("Done submitting all jobs!")
 
 if __name__ == "__main__":

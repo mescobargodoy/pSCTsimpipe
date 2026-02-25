@@ -3,39 +3,44 @@ import os
 
 from psctsimpipe.pSCTSimTelArrayRun import single_sim_telarray_pSCT_run
 from psctsimpipe.SLURMScriptGen import create_slurm_script, submit_job
-from psctsimpipe.Helpers import extract_number
+from psctsimpipe.Helpers import extract_number, find_files
 
 
 def main():
     parser = argparse.ArgumentParser(
-        usage = """submit-single-psct-simtelarray-SLURM-run -i <CORSIKA> \\
-            -dir <output> \\
-            --sim_telarray_cfg <cfg> \\
+        usage = """submit-all-psct-simtelarray-SLURM-run \\
+            --input-dir <input_dir> \\
+            --output-dir <output_dir>
+            -c <sim_telarray_cfg> \\
             [OPTIONS]
             """,
-        description="Submit a single sim_telarray run through SLRUM.",
+        description="""Submit sim_telarray runs through SLURM 
+                    for all CORSIKA files in directory.""",
         epilog="""Example: \n 
-        submit-single-psct-simtelarray-SLURM-run
-        -i telescope.tar.gz 
-        -dir miguel/data  
+        submit-all-psct-simtelarray-SLURM-run 
+        --input-dir ~CORSIKA/Gamma_Z20 
+        --output-dir miguel/data  
+        --search-pattern *telescope.tar.gz
         --sim_telarray_cfg pSCT.cfg 
-        --particle_type gamma
         """
         )
     
     # sim_telarray options
     parser.add_argument(
-        "-i",
-        "--CORSIKA_input",
-        help="path to CORSIKA file"
+        "--input-dir",
+        help="path to directory where all CORSIKA files live."
     )
     parser.add_argument(
-        "-dir",
-        "--simtel_dir_output",
+        "--output-dir",
         help="""path for simtelarray outputs, 
                 commandline standrd output and error files,
-                and slurm script
+                and slurm scripts.
                 """
+    )
+    parser.add_argument(
+        "--search-pattern",
+        default="*telescope.tar.gz",
+        help="Search pattern for CORSIKA files."
     )
     parser.add_argument(
         "-c",
@@ -120,12 +125,12 @@ def main():
         )
     parser.add_argument(
         "--qos",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case."
     )
     parser.add_argument(
         "--account",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case"
     )
     parser.add_argument(
@@ -140,44 +145,51 @@ def main():
         )
     args = parser.parse_args()
 
-    command = single_sim_telarray_pSCT_run(
-        args.CORSIKA_input,
-        args.simtel_dir_output,
-        args.sim_telarray_cfg,
-        args.particle_type,
-        args.ze,
-        args.az,
-        args.NSB,
-        args.height,
-        args.telescope_name,
-        args.night_type
-        )
-    
-    red_CORISKA_input = os.path.basename(args.CORSIKA_input)
-    run_num = extract_number(red_CORISKA_input)
-    job_name = f"{args.particle_type}{run_num}"
+    corsika_files = find_files(args.input_dir,args.search_pattern)
 
-    script_path = create_slurm_script(
-        job_name, 
-        command, 
-        'sim_telarray',
-        None,
-        args.email, 
-        args.simtel_dir_output, 
-        args.mem, 
-        args.nodes, 
-        args.n_tasks,
-        args.cpus_per_task,
-        args.t_exp,
-        args.partition,
-        args.qos,
-        args.account,
-        args.mail_type,
-        args.suprres_stdout_error
-        )
+    print(f"{len(corsika_files)} files ending with {args.search_pattern} found in {args.input_dir}")
+
+    for corsika_f in corsika_files:
+        
+        command = single_sim_telarray_pSCT_run(
+            corsika_f,
+            args.output_dir,
+            args.sim_telarray_cfg,
+            args.particle_type,
+            args.ze,
+            args.az,
+            args.NSB,
+            args.height,
+            args.telescope_name,
+            args.night_type
+            )
     
-    submit_job(script_path)
-    print(f"Job submitted! SLURM script: {script_path}")
+        red_CORISKA_input = os.path.basename(corsika_f)
+        run_num = extract_number(red_CORISKA_input)
+        job_name = f"{args.particle_type}{run_num}"
+
+        script_path = create_slurm_script(
+            job_name, 
+            command, 
+            'sim_telarray',
+            None,
+            args.email, 
+            args.output_dir, 
+            args.mem, 
+            args.nodes, 
+            args.n_tasks,
+            args.cpus_per_task,
+            args.t_exp,
+            args.partition,
+            args.qos,
+            args.account,
+            args.mail_type,
+            args.suprres_stdout_error
+            )
+    
+        submit_job(script_path)
+        print(f"Job submitted! SLURM script: {script_path}")
+    print("Done submitting all jobs!")
 
 if __name__ == "__main__":
     main()

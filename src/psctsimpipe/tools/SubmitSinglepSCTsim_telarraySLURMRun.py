@@ -1,28 +1,25 @@
 import argparse
+import os
 
-from psctsimpipe.SingleSimTelArrayRun import single_sim_telarray_run
+from psctsimpipe.pSCTSimTelArrayRun import single_sim_telarray_pSCT_run
 from psctsimpipe.SLURMScriptGen import create_slurm_script, submit_job
+from psctsimpipe.Helpers import extract_number
 
 
 def main():
     parser = argparse.ArgumentParser(
-        usage = """submit-single-simtelarray-SLURM-run -i <CORSIKA> \\
-            [OPTIONS] \\   
-            -o <output> \\ 
-            -hist <histo> \\ 
+        usage = """submit-single-psct-simtelarray-SLURM-run -i <CORSIKA> \\
+            -dir <output> \\
             --sim_telarray_cfg <cfg> \\
-            --job-name <job_name> \\
-            --email <myemail@domain> \\
+            [OPTIONS]
             """,
         description="Submit a single sim_telarray run through SLRUM.",
         epilog="""Example: \n 
-        submit-single-simtelarray-SLURM-run 
+        submit-single-psct-simtelarray-SLURM-run
         -i telescope.tar.gz 
-        -o gamma.simtel.gz  
-        -hist histogram.hdata.gz 
+        -dir miguel/data  
         --sim_telarray_cfg pSCT.cfg 
-        --job-name gamma10000 
-        --email myemail@domain 
+        --particle_type gamma
         """
         )
     
@@ -33,36 +30,59 @@ def main():
         help="path to CORSIKA file"
     )
     parser.add_argument(
-        "-o",
-        "--output_eventio",
-        help="path for output eventio"
-    )
-    parser.add_argument(
-        "-hist",
-        "--output_histo",
-        help="path for output histogram"
+        "-dir",
+        "--simtel_dir_output",
+        help="""path for simtelarray outputs, 
+                commandline standrd output and error files,
+                and slurm script
+                """
     )
     parser.add_argument(
         "-c",
         "--sim_telarray_cfg",
         help="path to sim_telarray config file"
     )
-
-    # SLURM options
+    # sim_telarray naming options
     parser.add_argument(
-        "--job-name", 
-        required=True, 
-        help="Job/SLURM-file name (shows when running squeue)"
-        )
+        "--particle_type",
+        default="gamma",
+        help="particle type (gamma,proton,electron,gamma_diffuse,...)"
+    )
+    parser.add_argument(
+        "--ze",
+        default="20deg",
+        help="zenith angle"
+    )
+    parser.add_argument(
+        "--az",
+        default="180deg",
+        help="azimuth angle"
+    )
+    parser.add_argument(
+        "--NSB",
+        default="60MHz",
+        help="Night sky background rate"
+    )
+    parser.add_argument(
+        "--height",
+        default="1270m",
+        help="Height of telescope or observatory"
+    )
+    parser.add_argument(
+        "--telescope_name",
+        default="FLWO-pSCT",
+        help="Name of telescope or array"
+    )
+    parser.add_argument(
+        "--night_type",
+        default="dark",
+        help="Oberving conditions (dark, half_moon, full_moon,...)"
+    )
+    # SLURM options
     parser.add_argument(
         "--email", 
         default="",
         help="Email for job notifications"
-        )
-    parser.add_argument(
-        "--output-dir", 
-        default=".", 
-        help="Directory to store commandline standrd output and error files"
         )
     parser.add_argument(
         "--mem", 
@@ -100,39 +120,50 @@ def main():
         )
     parser.add_argument(
         "--qos",
-        default="",
+        default=None,
         help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case."
     )
     parser.add_argument(
         "--account",
-        default="",
-        help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case."
+        default=None,
+        help="Required to target VERITAS/SCT HB node. Set it to g-veritas if this is the case"
     )
     parser.add_argument(
         "--mail-type", 
         default="END,FAIL",
         help="Type of email notification to receive"
         )
-    args = parser.parse_args()
-
-    command = single_sim_telarray_run(
-        args.CORSIKA_input,
-        args.output_eventio,
-        args.output_histo,
-        args.sim_telarray_cfg
-    )
     parser.add_argument(
         "--suprres_stdout_error", 
         default=False,
         help="Whether to suppress the standard output and error of slurm report, by default False"
         )
+    args = parser.parse_args()
+
+    command = single_sim_telarray_pSCT_run(
+        args.CORSIKA_input,
+        args.simtel_dir_output,
+        args.sim_telarray_cfg,
+        args.particle_type,
+        args.ze,
+        args.az,
+        args.NSB,
+        args.height,
+        args.telescope_name,
+        args.night_type
+        )
+    
+    red_CORISKA_input = os.path.basename(args.CORSIKA_input)
+    run_num = extract_number(red_CORISKA_input)
+    job_name = f"{args.particle_type}{run_num}"
+
     script_path = create_slurm_script(
-        args.job_name, 
+        job_name, 
         command, 
         'sim_telarray',
         None,
         args.email, 
-        args.output_dir, 
+        args.simtel_dir_output, 
         args.mem, 
         args.nodes, 
         args.n_tasks,

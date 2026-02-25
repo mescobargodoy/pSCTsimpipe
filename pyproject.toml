@@ -28,28 +28,32 @@ dependencies = [
 # corsika
 submit-single-corsika-SLURM-run = "psctsimpipe.tools.SubmitSingleCORSIKASLURMRun:main"
 submit-multi-corsika-SLURM-run = "psctsimpipe.tools.SubmitMultiCORSIKASLURMRuns:main"
+submit-single-corsika-custom-card-SLURM-run = "psctsimpipe.tools.SubmitSingleCORSIKACustomCardSLURMRun:main"
 compress-corsika-binaries = "psctsimpipe.tools.CompressCORSIKABinaries:main"
+check-corsika-logs-status = "psctsimpipe.tools.CheckCORSIKALogStatus:main"
+
 # sim_telarray
 add-histograms = "psctsimpipe.tools.AddHistograms:main"
 check-sim_telarray-logs-status = "psctsimpipe.tools.CheckSimTelarrayLogStatus:main"
 psctsimpipe-tools = "psctsimpipe.tools.ShowTools:main"
 resubmit-psct-simtelarray-failed-SLURM-runs = "psctsimpipe.tools.ReSubmitFailedSLURMRuns:main"
-submit-single-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitSingleSLURMRun:main"
-submit-single-psct-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitSinglepSCTSLURMRun:main"
-submit-all-psct-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitFullDirpSCTSLURMRun:main"
-submit-multi-psct-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitMultipSCTSLURMRun:main"
+submit-single-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitSinglesim_telarraySLURMRun:main"
+submit-single-psct-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitSinglepSCTsim_telarraySLURMRun:main"
+submit-all-psct-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitFullDirpSCTsim_telarraySLURMRun:main"
+submit-multi-psct-simtelarray-SLURM-run = "psctsimpipe.tools.SubmitMultipSCTsim_telarraySLURMRun:main"
 submit-simtelarray-trigger-rate-SLURM-run = "psctsimpipe.tools.SubmitpSCTTriggerRateSLURMRun:main"
 submit-all-simtelarray-trigger-rate-SLURM-run = "psctsimpipe.tools.SubmitFullDirpSCTTriggerRateSLURMRun:main"
+
 # ctapipe
 submit-all-ctapipe-process-SLURM-run = "psctsimpipe.tools.SubmitFullDirCtapipeProcessSLURM:main"
 submit-multi-ctapipe-process-SLURM-run = "psctsimpipe.tools.SubmitMultiCtapipeProcessSLURM:main"
 submit-single-ctapipe-process-SLURM-run = "psctsimpipe.tools.SubmitSingleCtapipeProcessSLURMRun:main"
 submit-all-ctapipe-merge-SLURM-run = "psctsimpipe.tools.SubmitFullDirCtapipeMergeSLURM:main"
 submit-multi-ctapipe-merge-SLURM-run = "psctsimpipe.tools.SubmitMultiCtapipeMergeSLURM:main"
-check-corsika-logs-status = "psctsimpipe.tools.CheckCORSIKALogsStatus:main"
+ctapipe-process-psct-central-camera = "psctsimpipe.tools.pSCTCentralCameraSectorProcess:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-psctsimpipe = ["data/DAMPE_proton_flux.txt"]
+psctsimpipe = ["data/DAMPE_proton_flux.txt","data/psct_camera_pixel_positions.txt"]
