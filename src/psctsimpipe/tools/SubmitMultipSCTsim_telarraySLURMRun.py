@@ -65,12 +65,12 @@ def main():
     )
     parser.add_argument(
         "--ze",
-        default="20deg",
+        default="20",
         help="zenith angle"
     )
     parser.add_argument(
         "--az",
-        default="180deg",
+        default="180",
         help="azimuth angle"
     )
     parser.add_argument(

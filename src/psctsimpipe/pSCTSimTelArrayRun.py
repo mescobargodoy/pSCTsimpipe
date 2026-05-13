@@ -8,8 +8,8 @@ def single_sim_telarray_pSCT_run(
         output_directory,
         sim_telarray_cfg,
         particle_type="proton",
-        ze="20deg",
-        az="180deg",
+        ze="20",
+        az="180",
         NSB="60MHz",
         height="1270m",
         telescope_name="FLWO-pSCT",
@@ -21,8 +21,8 @@ def single_sim_telarray_pSCT_run(
 
     For a CORSIKA file named: DAT#.telescope.tar.gz
     the corresponding sim_telarray outputs will be:
-    {particle_type}_{ze}_{az}_run#_{telescope_name}-{height}-{night_type}-{NSB}.simtel.gz 
-    {particle_type}_{ze}_{az}_run#_{telescope_name}-{height}-{night_type}-{NSB}.hdata.gz
+    {particle_type}_{ze}deg_{az}deg_run#_{telescope_name}-{height}-{night_type}-{NSB}.simtel.gz 
+    {particle_type}_{ze}deg_{az}deg_run#_{telescope_name}-{height}-{night_type}-{NSB}.hdata.gz
 
     Parameters
     ----------
@@ -63,8 +63,8 @@ def single_sim_telarray_pSCT_run(
     
     run_number = extract_number(red_CORSIKA_input)
 
-    eventio_name = f"{particle_type}_{ze}_{az}_run{run_number}_{telescope_name}-{height}-{night_type}-{NSB}.simtel.gz "
-    histo_name = f"{particle_type}_{ze}_{az}_run{run_number}_{telescope_name}-{height}-{night_type}-{NSB}.hdata.gz"
+    eventio_name = f"{particle_type}_{ze}deg_{az}deg_run{run_number}_{telescope_name}-{height}-{night_type}-{NSB}.simtel.gz "
+    histo_name = f"{particle_type}_{ze}deg_{az}deg_run{run_number}_{telescope_name}-{height}-{night_type}-{NSB}.hdata.gz"
     
     output_eventio = os.path.join(output_directory,eventio_name)
     output_histo = os.path.join(output_directory,histo_name)
